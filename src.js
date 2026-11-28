@@ -252,7 +252,7 @@ let configs = [
     {
         name: "Orbcomm",
         leg_name: "Orbcomm",
-        color: 0xc0c0c0,
+        color: 0x06402b,
         // Orbcomm information taken from https://www.mdpi.com/2673-4591/88/1/39 Table 1
         // Cross-referenced against Space-Track.org SATCAT
         shells: [
@@ -346,8 +346,8 @@ let configs = [
     },
     {
         name: "Strela3",
-        leg_name: "Strela-3 (Стрела-3)",
-        color: 0x7f8c8d,
+        leg_name: "Strela-3/3M (Стрела-3/3M)",
+        color: 0x9d00ff,
         shells: [
             {
                 name: "Strela3",
@@ -459,6 +459,8 @@ function renderOrbitControls() {
         <div class="orbit-control-actions">
             <button type="button" data-orbit-action="show">SELECT ALL</button>
             <button type="button" data-orbit-action="hide">DESELECT ALL</button>
+            <button type="button" data-orbit-action="expand">EXPAND ALL</button>
+            <button type="button" data-orbit-action="collapse">COLLAPSE ALL</button>
         </div>
     `;
 
@@ -625,15 +627,37 @@ function renderOrbitControls() {
         const button = event.target.closest("[data-orbit-action]");
         if (!button) return;
 
-        const visible = button.dataset.orbitAction === "show";
+        const action = button.dataset.orbitAction;
 
-        configs.forEach(config => {
-            (config.shells || []).forEach(shell => {
-                setShellVisibility(config.name, shell.name, visible);
+        // Expand or collapse all constellation and shell dropdowns
+        if (action === "expand" || action === "collapse") {
+            const expand = action === "expand";
+
+            container.querySelectorAll(
+                "details.constellation-details, details.shell-details"
+            ).forEach(details => {
+                details.open = expand;
             });
-        });
 
-        syncCheckboxes();
+            return;
+        }
+
+        // Existing satellite visibility controls
+        if (action === "show" || action === "hide") {
+            const visible = action === "show";
+
+            configs.forEach(config => {
+                (config.shells || []).forEach(shell => {
+                    setShellVisibility(
+                        config.name,
+                        shell.name,
+                        visible
+                    );
+                });
+            });
+
+            syncCheckboxes();
+        }
     };
 
     syncCheckboxes();
@@ -2012,7 +2036,7 @@ function animate() {
     renderer.render(scene, camera);
 }
 
-renderConstellationLegend();
+// renderConstellationLegend(); // OBE
 renderOrbitControls();
 initializeColorPalette();
 initializeHistorySelector();

@@ -148,8 +148,8 @@ a:hover {
 }
 
 /* =============================
-   VISUALIZATION LEGEND
-   ============================= */
+   VISUALIZATION LEGEND (OBE)
+   ============================= 
 #constellation-legend {
     width: 80%;
     max-width: 100%;
@@ -208,6 +208,7 @@ a:hover {
 .legend-name {
     overflow-wrap: anywhere;
 }
+*/
 
 /* =============================
    VISUALIZATION CONTROLS
@@ -216,11 +217,21 @@ a:hover {
 .orbit-controls {
     width: 75%;
     max-width: 100%;
-    margin: 10px auto 20px;
+    margin: 20px auto 35px;
     box-sizing: border-box;
     text-align: left;
     font-size: 24px;
     color: #ddd;
+}
+
+@media (max-width: 600px) {
+    .orbit-controls {
+        width: 100%;
+    }
+
+    .orbit-controls > summary {
+        font-size: 22px;
+    }
 }
 
 /* Main Orbital Layers button */
@@ -228,17 +239,32 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
+
     cursor: pointer;
     list-style: none;
+
     color: #9aaaff;
     font-size: 28px;
     font-weight: bold;
     letter-spacing: 1px;
+
     padding: 8px;
     border: 1px solid #26334b;
     border-radius: 5px;
     user-select: none;
+}
+
+.orbit-controls > summary::before {
+    content: "›";
+    color: #9aaaff;
+    font-size: 28px;
+    line-height: 1;
+    transition: transform 0.15s ease;
+}
+
+.orbit-controls[open] > summary::before {
+    transform: rotate(90deg);
 }
 
 .orbit-controls > summary::-webkit-details-marker {
@@ -247,6 +273,13 @@ a:hover {
 
 .orbit-controls > summary:hover {
     background: rgba(154, 170, 255, 0.08);
+}
+
+.orbit-controls > summary {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #0a1223;
 }
 
 .controls-icon {
