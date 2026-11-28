@@ -77,7 +77,7 @@ let configs = [
     {
         name: "Guowang",
         leg_name: "Guowang (国网)",
-        color: 0xff5c5c,
+        color: 0xff000d,
         shells: [
             {
                 name: "Guowang_Shell1",
@@ -252,7 +252,7 @@ let configs = [
     {
         name: "Orbcomm",
         leg_name: "Orbcomm",
-        color: 0x06402b,
+        color: 0xff5c5c,
         // Orbcomm information taken from https://www.mdpi.com/2673-4591/88/1/39 Table 1
         // Cross-referenced against Space-Track.org SATCAT
         shells: [
@@ -515,8 +515,22 @@ function renderOrbitControls() {
                 const shellVisible =
                     orbitVisibility[config.name]?.[shell.name] !== false;
 
+                const shellColor = shell.color ?? config.color;
+                const shellColorHex =
+                    `#${shellColor.toString(16).padStart(6, "0")}`;
+
                 html += `
                     <div class="shell-heading">
+                        <button type="button"
+                            class="constellation-color-picker shell-color-picker"
+                            data-shell-constellation="${config.name}"
+                            data-shell-color="${shell.name}"
+                            style="--swatch-color: ${shellColorHex}"
+                            title="Change ${shell.name} color"
+                            aria-label="Change ${shell.name} color"
+                            aria-expanded="false">
+                        </button>
+
                         <details class="shell-details" open>
                             <summary>
                                 <span class="shell-name">${shell.name}</span>
@@ -668,7 +682,13 @@ function changeConstellationColor(name, hexColor) {
     if (!config) return;
 
     const newColor = parseInt(hexColor.replace("#", ""), 16);
+
     config.color = newColor;
+
+    // Apply the constellation color to every shell.
+    (config.shells || []).forEach(shell => {
+        shell.color = newColor;
+    });
 
     const shellGroups =
         orbitGroup.userData.shellGroups?.[name];
@@ -683,9 +703,60 @@ function changeConstellationColor(name, hexColor) {
         });
     }
 
+    // Update the main constellation swatch.
     document.querySelectorAll(".constellation-color-picker")
         .forEach(picker => {
             if (picker.dataset.constellationColor === name) {
+                picker.style.setProperty("--swatch-color", hexColor);
+            }
+        });
+
+    // Update all shell swatches belonging to this constellation.
+    document.querySelectorAll(".shell-color-picker")
+        .forEach(picker => {
+            if (picker.dataset.shellConstellation === name) {
+                picker.style.setProperty("--swatch-color", hexColor);
+            }
+        });
+}
+
+function changeShellColor(constellationName, shellName, hexColor) {
+    const config = configs.find(
+        c => c.name === constellationName
+    );
+
+    if (!config) return;
+
+    const shell = (config.shells || []).find(
+        s => s.name === shellName
+    );
+
+    if (!shell) return;
+
+    const newColor = parseInt(hexColor.replace("#", ""), 16);
+
+    // Store the shell-specific color.
+    shell.color = newColor;
+
+    // Update only this shell's Three.js objects.
+    const shellGroup =
+        orbitGroup.userData.shellGroups?.[constellationName]?.[shellName];
+
+    if (shellGroup) {
+        shellGroup.traverse(obj => {
+            if (obj.isPoints && obj.material?.color) {
+                obj.material.color.setHex(newColor);
+            }
+        });
+    }
+
+    // Update only this shell's swatch.
+    document.querySelectorAll(".shell-color-picker")
+        .forEach(picker => {
+            if (
+                picker.dataset.shellConstellation === constellationName &&
+                picker.dataset.shellColor === shellName
+            ) {
                 picker.style.setProperty("--swatch-color", hexColor);
             }
         });
@@ -792,6 +863,7 @@ function initializeColorPalette() {
     }
 
     document.addEventListener("click", event => {
+
         const swatch = event.target.closest(
             ".constellation-color-picker"
         );
@@ -807,6 +879,7 @@ function initializeColorPalette() {
 
             palette.hidden = false;
             swatch.setAttribute("aria-expanded", "true");
+
             positionPalette();
             return;
         }
@@ -814,10 +887,32 @@ function initializeColorPalette() {
         const choice = event.target.closest(".palette-color");
 
         if (choice && activeSwatch) {
-            const name = activeSwatch.dataset.constellationColor;
             const color = choice.dataset.color;
 
-            changeConstellationColor(name, color);
+            if (activeSwatch.classList.contains("shell-color-picker")) {
+
+                // Change only the selected shell.
+                const constellationName =
+                    activeSwatch.dataset.shellConstellation;
+
+                const shellName =
+                    activeSwatch.dataset.shellColor;
+
+                changeShellColor(
+                    constellationName,
+                    shellName,
+                    color
+                );
+
+            } else {
+
+                // Change the entire constellation.
+                const name =
+                    activeSwatch.dataset.constellationColor;
+
+                changeConstellationColor(name, color);
+            }
+
             closePalette();
             return;
         }
@@ -1900,7 +1995,7 @@ function buildConstellationOrbits() {
                 );
 
                 const material = new THREE.PointsMaterial({
-                    color: config.color,
+                    color: shell.color ?? config.color,
                     size: satSize,
                     sizeAttenuation: true
                 });

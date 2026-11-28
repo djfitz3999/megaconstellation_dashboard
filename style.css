@@ -458,6 +458,11 @@ a:hover {
     margin: 9px 0;
 }
 
+.shell-heading > .shell-color-picker {
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
 .shell-details {
     flex: 1;
     min-width: 0;
