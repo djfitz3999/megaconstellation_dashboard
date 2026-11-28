@@ -681,6 +681,129 @@ button.constellation-color-picker:focus-visible {
     white-space: pre-line;
 }
 
+/* =============================
+   COUNTER AND HISTORY ROW
+   ============================= */
+
+.counter-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    width: 100%;
+    font-size: 80px;
+    margin-bottom: 20px;
+}
+
+.counter-row .counter {
+    grid-column: 2;
+    font-size: inherit;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.counter-row > span {
+    grid-column: 3;
+    justify-self: start;
+    position: static;
+    transform: none;
+
+    margin-left: 14px;
+    font-family: inherit;
+    font-size: 0.35em;  /* Relative to the counter's font size */
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.history-up {
+    color: #39d98a;
+    text-shadow: 0 0 12px rgba(57, 217, 138, 0.55);
+}
+
+.history-down {
+    color: #ff5c6c;
+    text-shadow: 0 0 12px rgba(255, 92, 108, 0.55);
+}
+
+.history-flat,
+.history-unavailable {
+    color: #9ca3af;
+    text-shadow: none;
+}
+
+/* =============================
+   HISTORY PERIOD SELECTOR
+   ============================= */
+
+.history-period-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 35px;
+    padding: 10px 16px;
+    box-sizing: border-box;
+
+    background: rgba(10, 18, 35, 0.9);
+    border: 1px solid #26334b;
+    border-radius: 8px;
+
+    color: #9aaaff;
+    font-size: 24px;
+    font-weight: bold;
+    transition: border-color 0.15s ease,
+                box-shadow 0.15s ease;
+}
+
+.history-period-control:hover {
+    border-color: #52627a;
+    box-shadow: 0 0 12px rgba(154, 170, 255, 0.2);
+}
+
+#history-period {
+    font-family: inherit;
+    font-size: 18px;
+    color: #ddd;
+    background: #101827;
+
+    color-scheme: dark;
+
+    border: 1px solid #52627a;
+    border-radius: 5px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+#history-period:hover,
+#history-period:focus-visible {
+    border-color: #9aaaff;
+    outline: none;
+    box-shadow: 0 0 8px rgba(154, 170, 255, 0.5);
+}
+
+@media (max-width: 600px) {
+    .counter-row {
+        font-size: clamp(36px, 10vw, 64px);
+    }
+
+    .counter-row > span {
+        margin-left: 8px;
+        font-size: 0.30em;
+    }
+
+    .history-period-control {
+        font-size: 16px;
+        margin-bottom: 25px;
+    }
+
+    #history-period {
+        font-size: 16px;
+    }
+}
+
 body {
   background: black;
   color: white;

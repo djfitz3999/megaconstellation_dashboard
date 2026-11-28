@@ -4,24 +4,27 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 on:
-
   schedule:
     - cron: "0 4 * * *"
-
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: update-satellite-data
+  cancel-in-progress: false
+
 jobs:
-
   update-data:
-
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout data branch
         uses: actions/checkout@v4
         with:
           ref: data
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -33,16 +36,21 @@ jobs:
           pip install pandas requests beautifulsoup4 lxml
 
       - name: Run scraper
+        run: python scripts/update_counts.py
+
+      - name: Build satellite history
+        run: python scripts/build_history.py
+
+      - name: Commit updated data
         run: |
-          python scripts/update_counts.py
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
 
-      - name: Commit updated JSON
-        run: |
-          git config --global user.name "github-actions"
-          git config --global user.email "actions@github.com"
+          git add data/satellite_counts.json data/satellite_history.json
 
-          git add data/satellite_counts.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update satellite data $(TZ='America/New_York' date)"
+          fi
 
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update satellite counts $(TZ='America/New_York' date)"
-
-          git push origin data
+          git push origin HEAD:data
+          

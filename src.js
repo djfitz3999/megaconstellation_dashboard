@@ -1095,6 +1095,18 @@ async function loadData() {
     const response = await fetch("data/satellite_counts.json");
     // const response = await fetch("https://raw.githubusercontent.com/djfitz3999/megaconstellation_dashboard/data/data/satellite_counts.json?cache=" + Date.now());
     const data = await response.json();
+    currentDataTimestamp = data.last_updated_utc;
+
+    try {
+        await loadSatelliteHistory();
+    } catch (error) {
+        console.error(
+            "Failed to load satellite history:",
+            error
+        );
+
+        satelliteHistory = [];
+    }
 
     constellationCounts = {
         Starlink: data.constellations.Starlink.total_in_orbit,
@@ -1130,6 +1142,8 @@ async function loadData() {
     animateCounter("strela1m-count", constellationCounts.Strela1M);
     animateCounter("strela3-count", constellationCounts.Strela3);
 
+    renderHistoryIndicators();
+
     document.getElementById("lastUpdate").textContent =
         formatEasternTime(data.last_updated_utc);
 
@@ -1164,6 +1178,137 @@ async function loadConstellationInfo() {
             error
         );
     }
+}
+
+// =============================
+// HISTORY LOADING
+// =============================
+
+let satelliteHistory = [];
+
+async function loadSatelliteHistory() {
+    const response = await fetch(
+        "data/satellite_history.json"
+    );
+
+    // Remote version:
+    // const response = await fetch(
+    //   "https://raw.githubusercontent.com/djfitz3999/megaconstellation_dashboard/data/data/satellite_history.json?cache=" + Date.now()
+    // );
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.snapshots)) {
+        throw new Error("Invalid satellite history");
+    }
+
+    satelliteHistory = data.snapshots;
+}
+
+let selectedHistoryDays = 7;    // Default to 7 days for historical change calculations
+let currentDataTimestamp = null;
+
+function getHistoricalChange(name, currentCount, days) {
+
+    if (!Number.isFinite(currentCount)) return null;
+    if (!currentDataTimestamp) return null;
+
+    const target =
+        Date.parse(currentDataTimestamp) -
+        days * 86400000;
+
+    let previous = null;
+
+    for (const snapshot of satelliteHistory) {
+
+        const time = Date.parse(snapshot.timestamp_utc);
+
+        if (time <= target) {
+            previous = snapshot;
+        } else {
+            break;
+        }
+    }
+
+    if (!previous) return null;
+
+    const oldCount = name === "AmazonLeo"
+        ? previous.constellations.AmazonLeo ?? previous.constellations.Kuiper
+        : previous.constellations[name];
+
+    if (!Number.isFinite(oldCount)) return null;
+
+    return currentCount - oldCount;
+}
+
+function formatHistoryChange(change) {
+    if (change === null) {
+        return '<span class="history-change history-unavailable">N/A</span>';
+    }
+
+    if (change > 0) {
+        return `<span class="history-change history-up">▲ +${change.toLocaleString()}</span>`;
+    }
+
+    if (change < 0) {
+        return `<span class="history-change history-down">▼ −${Math.abs(change).toLocaleString()}</span>`;
+    }
+
+    return '<span class="history-change history-flat">— 0</span>';
+}
+
+function renderHistoryIndicators() {
+    if (!constellationCounts) return;
+
+    configs.forEach(config => {
+        const name = config.name;
+        const countId = `${name.toLowerCase()}-count`;
+        const countElement = document.getElementById(countId);
+
+        if (!countElement) return;
+
+        const change = getHistoricalChange(
+            name,
+            constellationCounts[name],
+            selectedHistoryDays
+        );
+
+        let indicator = document.getElementById(`${countId}-history`);
+
+        // Create a shared row for the counter and indicator
+        if (!indicator) {
+            const row = document.createElement("div");
+            row.className = "counter-row";
+
+            countElement.parentNode.insertBefore(row, countElement);
+            row.appendChild(countElement);
+
+            indicator = document.createElement("span");
+            indicator.id = `${countId}-history`;
+            row.appendChild(indicator);
+        }
+
+        indicator.innerHTML = formatHistoryChange(change);
+    });
+}
+
+function initializeHistorySelector() {
+
+    const selector =
+        document.getElementById("history-period");
+
+    if (!selector) return;
+
+    selector.addEventListener("change", () => {
+
+        selectedHistoryDays = Number(selector.value);
+
+        renderHistoryIndicators();
+    });
 }
 
 function formatEasternTime(timestamp) {
@@ -1870,6 +2015,7 @@ function animate() {
 renderConstellationLegend();
 renderOrbitControls();
 initializeColorPalette();
+initializeHistorySelector();
 loadConstellationInfo();
 animate();
 loadData().catch(error => {
