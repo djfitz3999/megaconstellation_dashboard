@@ -677,6 +677,81 @@ function renderOrbitControls() {
     syncCheckboxes();
 }
 
+function initializeVisualizationInfo() {
+
+    const button = document.getElementById(
+        "visualization-info-btn"
+    );
+
+    const dialog = document.getElementById(
+        "constellation-info-dialog"
+    );
+
+    const title = document.getElementById(
+        "constellation-info-title"
+    );
+
+    const description = document.getElementById(
+        "constellation-info-description"
+    );
+
+    if (!button || !dialog || !title || !description) {
+        console.error(
+            "Visualization info elements not found."
+        );
+        return;
+    }
+
+    button.addEventListener("click", event => {
+
+        title.textContent = "Orbital Visualization";
+
+        description.textContent =
+            "Physics-based visualization of major " +
+            "mega-constellations distributed across their " +
+            "appropriate orbital shells (i.e., altitude, " +
+            "inclination, phasing), assuming uniform RAAN " +
+            "spacing, inferred from real tracking data. " +
+            "Satellite sizes, altitudes, and speeds are " +
+            "scaled for visual clarity.\n\n" +
+
+            "Expand the control panel to view the orbital " +
+            "parameters of each constellation/shell. " +
+            "Use the checkboxes to show or hide a " +
+            "constellation/shell in the visualization. " +
+            "Select a colored square to customize the " +
+            "color of a constellation/shell.";
+
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+    });
+}
+
+function initializeOrbitControlsToggle() {
+    const toggle = document.getElementById(
+        "orbit-controls-toggle"
+    );
+
+    const content = document.getElementById(
+        "orbit-controls-content"
+    );
+
+    if (!toggle || !content) return;
+
+    toggle.addEventListener("click", () => {
+        const isOpen =
+            toggle.getAttribute("aria-expanded") === "true";
+
+        toggle.setAttribute(
+            "aria-expanded",
+            String(!isOpen)
+        );
+
+        content.hidden = isOpen;
+    });
+}
+
 function changeConstellationColor(name, hexColor) {
     const config = configs.find(c => c.name === name);
     if (!config) return;
@@ -1288,8 +1363,11 @@ async function loadConstellationInfo() {
 
         constellationInfo = await response.json();
 
-        // Create the info buttons after descriptions load
+        // Create the shared dialog and constellation info buttons
         initializeConstellationInfo();
+
+        // Attach the visualization info button AFTER the dialog exists
+        initializeVisualizationInfo();
 
     } catch (error) {
         console.error(
@@ -1588,24 +1666,6 @@ const renderer = new THREE.WebGLRenderer({
 
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setClearColor(0x000000, 0);
-
-// // =============================
-// // EARTH
-// // =============================
-
-// const textureLoader = new THREE.TextureLoader()
-
-// const earthTexture = textureLoader.load("textures/nasa_blue_marble.jpg")
-
-// const earthGeometry = new THREE.SphereGeometry(50, 64, 64)
-
-// const earthMaterial = new THREE.MeshPhongMaterial({
-//   map: earthTexture
-// })
-
-// const earth = new THREE.Mesh(earthGeometry, earthMaterial)
-
-// scene.add(earth)
 
 // =============================
 // EARTH WITH CITY LIGHTS
@@ -2047,7 +2107,6 @@ function buildConstellationOrbits() {
 // testOrbit.rotation.y = THREE.MathUtils.degToRad(90);
 // scene.add(testOrbit);
 // let testSatellites = null;
-
 // function testConstellationOrbits() {
 
 //     const testInclination = new THREE.Group();
@@ -2133,6 +2192,7 @@ function animate() {
 
 // renderConstellationLegend(); // OBE
 renderOrbitControls();
+initializeOrbitControlsToggle();
 initializeColorPalette();
 initializeHistorySelector();
 loadConstellationInfo();

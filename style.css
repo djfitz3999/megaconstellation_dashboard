@@ -214,7 +214,8 @@ a:hover {
    VISUALIZATION CONTROLS
    ============================= */
 
-.orbit-controls {
+/* Main wrapper */
+.orbit-controls-wrapper {
     width: 75%;
     max-width: 100%;
     margin: 20px auto 35px;
@@ -224,76 +225,92 @@ a:hover {
     color: #ddd;
 }
 
-@media (max-width: 600px) {
-    .orbit-controls {
-        width: 100%;
-    }
+/* Sticky header */
+.orbit-controls-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
 
-    .orbit-controls > summary {
-        font-size: 22px;
-    }
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+
+    padding: 8px 12px;
+    box-sizing: border-box;
+
+    background: #0a1223;
+    border: 1px solid #26334b;
+    border-radius: 5px;
 }
 
-/* Main Orbital Layers button */
-.orbit-controls > summary {
+/* Main header toggle */
+.orbit-controls-toggle {
+    grid-column: 2;
+
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
 
-    cursor: pointer;
-    list-style: none;
+    padding: 0;
+    border: none;
+    background: transparent;
 
     color: #9aaaff;
+    font-family: inherit;
     font-size: 28px;
     font-weight: bold;
     letter-spacing: 1px;
 
-    padding: 8px;
-    border: 1px solid #26334b;
-    border-radius: 5px;
+    cursor: pointer;
     user-select: none;
 }
 
-.orbit-controls > summary::before {
-    content: "›";
-    color: #9aaaff;
+.orbit-controls-toggle:hover {
+    background: transparent;
+    box-shadow: none;
+    color: white;
+}
+
+/* Expand/collapse arrow */
+.controls-chevron {
+    display: inline-block;
     font-size: 28px;
     line-height: 1;
     transition: transform 0.15s ease;
 }
 
-.orbit-controls[open] > summary::before {
+.orbit-controls-toggle[aria-expanded="true"] .controls-chevron {
     transform: rotate(90deg);
 }
 
-.orbit-controls > summary::-webkit-details-marker {
-    display: none;
-}
-
-.orbit-controls > summary:hover {
-    background: rgba(154, 170, 255, 0.08);
-}
-
-.orbit-controls > summary {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: #0a1223;
-}
-
+/* Gear icon */
 .controls-icon {
     font-size: 35px;
+    line-height: 1;
+}
+
+/* Visualization info button */
+#visualization-info-btn {
+    grid-column: 3;
+    justify-self: end;
+    align-self: center;
+    margin: 0;
 }
 
 /* Controls panel */
 #orbit-controls-content {
     margin-top: 8px;
     padding: 12px;
+
     background: rgba(10, 18, 35, 0.9);
     border: 1px solid #26334b;
     border-radius: 5px;
     box-sizing: border-box;
+}
+
+#orbit-controls-content[hidden] {
+    display: none;
 }
 
 /* Show All / Hide All */
@@ -301,6 +318,7 @@ a:hover {
     display: flex;
     justify-content: flex-end;
     gap: 14px;
+
     margin-bottom: 10px;
     padding-bottom: 8px;
     border-bottom: 1px solid #26334b;
@@ -309,6 +327,7 @@ a:hover {
 .orbit-control-actions button {
     border: none;
     padding: 5px;
+
     font-family: inherit;
     font-size: 22px;
     font-weight: bold;
@@ -321,6 +340,32 @@ a:hover {
     color: white;
     background: none;
     box-shadow: none;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .orbit-controls-wrapper {
+        width: 100%;
+    }
+
+    .orbit-controls-header {
+        grid-template-columns: 1fr auto auto;
+        gap: 8px;
+    }
+
+    .orbit-controls-toggle {
+        grid-column: 2;
+        font-size: 22px;
+        letter-spacing: normal;
+    }
+
+    .controls-chevron {
+        font-size: 22px;
+    }
+
+    .controls-icon {
+        font-size: 28px;
+    }
 }
 
 /* =============================
