@@ -2191,9 +2191,20 @@ function animate(timestamp) {
     // Background stars 
     // Reference rates: 0.0004 and 0.00015 rad/frame
     // at 60 FPS and SIM_SPEEDx simulation speed
-    const starTimeScale = simDelta / SIM_SPEED;
-    stars.rotation.y += 0.0004 * 60 * starTimeScale;
-    stars.rotation.x += 0.00015 * 60 * starTimeScale;
+    // const starTimeScale = simDelta / SIM_SPEED;
+    // stars.rotation.y += 0.0005 * 60 * starTimeScale;
+    // stars.rotation.x += 0.0002 * 60 * starTimeScale;
+    // backgroundRenderer.render(
+    //     backgroundScene,
+    //     backgroundCamera
+    // );   
+    // Background stars
+    // Reference rotation rates at 180x simulation speed
+    const starSpeedScale = SIM_SPEED / 180;
+
+    stars.rotation.y += 0.004 * deltaSeconds * starSpeedScale;
+    stars.rotation.x += 0.0015 * deltaSeconds * starSpeedScale;
+
     backgroundRenderer.render(
         backgroundScene,
         backgroundCamera
