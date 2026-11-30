@@ -734,11 +734,11 @@ function initializeVisualizationInfo() {
             "appropriate orbital shells (i.e., altitude, " +
             "inclination, phasing), assuming uniform RAAN " +
             "spacing, inferred from real tracking data. " +
-            "Satellite sizes, altitudes, and speeds are " +
+            "Satellite sizes and altitudes are " +
             "scaled for visual clarity.\n\n" +
 
-            "Expand the control panel to view the orbital " +
-            "parameters of each constellation/shell. " +
+            "Expand the control panel to set your preferred visualization settings. " +
+            "Adjust the simulation rate using the drop-down menu. " +
             "Use the checkboxes to show or hide a " +
             "constellation/shell in the visualization. " +
             "Select a colored square to customize the " +
