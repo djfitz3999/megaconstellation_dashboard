@@ -456,6 +456,18 @@ function renderOrbitControls() {
     if (!container) return;
 
     let html = `
+        <div class="sim-speed-control">
+            <label for="sim-speed">Simulation Speed:</label>
+
+            <select id="sim-speed">
+                <option value="1">1× (real time)</option>
+                <option value="48">48× (30-min day)</option>
+                <option value="96">96× (15-min day)</option>
+                <option value="144" selected>144× (10-min day)</option>
+                <option value="720">720× (2-min day)</option>
+            </select>
+        </div>
+
         <div class="orbit-control-actions">
             <button type="button" data-orbit-action="show">SELECT ALL</button>
             <button type="button" data-orbit-action="hide">DESELECT ALL</button>
@@ -576,6 +588,16 @@ function renderOrbitControls() {
     });
 
     container.innerHTML = html;
+
+    const speedSelect = container.querySelector("#sim-speed");
+
+    if (speedSelect) {
+        speedSelect.value = String(SIM_SPEED);
+
+        speedSelect.addEventListener("change", event => {
+            SIM_SPEED = Number(event.target.value);
+        });
+    }
 
     function syncCheckboxes() {
         configs.forEach(config => {
@@ -1167,28 +1189,24 @@ function handleOrbitControlAction(action) {
 // =============================
 
 // Satellite speed scalar
-const SATELLITE_SPEED_SCALAR = 10;
+const SATELLITE_SPEED_SCALAR = 1;
 
-// Earth's rotation animation rate (radians/frame)
-// Preserves existing animation speed.
-const EARTH_ROTATION_RATE = 0.0006;
-
-// Physical constants (km-based units)
+// Physical constants
 const EARTH_RADIUS_KM = 6378.0;
-const EARTH_MU = 398600.4418; // km^3/s^2
-
-// Nodal precession
+const EARTH_MU = 398600.4418;
 const EARTH_J2 = 1.08263e-3;
 const EARTH_EQUATORIAL_RADIUS_KM = 6378.137;
 
 // Physical Earth rotation rate (rad/sec)
 const EARTH_ROTATION_RAD_PER_SEC = 7.2921159e-5;
 
-// How much simulated time passes per rendered frame
-const SIM_SECONDS_PER_FRAME =
-    EARTH_ROTATION_RATE / EARTH_ROTATION_RAD_PER_SEC;
+// Simulation speed
+// 1 = real time
+// 60 = 1 simulated minute per real second
+// 96 = 1 day is 15 minutes
+let SIM_SPEED = 144;
 
-// Calculate circular orbital period
+// Calculate circular orbital period (hours)
 function calculateOrbitalPeriod(altitudeKm) {
 
     const orbitalRadius = EARTH_RADIUS_KM + altitudeKm;
@@ -1200,33 +1218,32 @@ function calculateOrbitalPeriod(altitudeKm) {
     return periodSeconds / 3600;
 }
 
-// Orbital angular rate in radians per rendered frame
+// Orbital angular rate (rad/s)
 function calculateOrbitalRate(altitudeKm) {
 
     const periodHours = calculateOrbitalPeriod(altitudeKm);
 
-    const meanMotion =
-        (2 * Math.PI) / (periodHours * 3600);
-
-    return meanMotion * SIM_SECONDS_PER_FRAME;
+    return (2 * Math.PI) / (periodHours * 3600);
 }
 
+// Nodal precession rate (rad/s)
 function calculateNodalPrecessionRate(altitudeKm, inclinationDeg) {
 
     const a = EARTH_EQUATORIAL_RADIUS_KM + altitudeKm;
-    const inclination = THREE.MathUtils.degToRad(inclinationDeg);
 
-    const meanMotion = Math.sqrt(EARTH_MU / Math.pow(a, 3));
+    const inclination =
+        THREE.MathUtils.degToRad(inclinationDeg);
 
-    const nodalRate =
+    const meanMotion =
+        Math.sqrt(EARTH_MU / Math.pow(a, 3));
+
+    return (
         -1.5 *
         EARTH_J2 *
         meanMotion *
         Math.pow(EARTH_EQUATORIAL_RADIUS_KM / a, 2) *
-        Math.cos(inclination);
-
-    // Convert physical radians/second into radians/frame
-    return nodalRate * SIM_SECONDS_PER_FRAME;
+        Math.cos(inclination)
+    );
 }
 
 // =============================
@@ -2151,31 +2168,51 @@ function buildConstellationOrbits() {
 // ANIMATION LOOP
 // =============================
 
-function animate() {
+let lastFrameTime = null;
+
+function animate(timestamp) {
 
     requestAnimationFrame(animate);
 
+    if (lastFrameTime === null) {
+        lastFrameTime = timestamp;
+    }
+
+    const deltaSeconds = Math.min(
+        (timestamp - lastFrameTime) / 1000,
+        0.1
+    );
+
+    lastFrameTime = timestamp;
+
+    // Simulated time elapsed this frame
+    const simDelta = deltaSeconds * SIM_SPEED;
+
     // Background stars 
-    stars.rotation.y += 0.0004;
-    stars.rotation.x += 0.00015;
+    // Reference rates: 0.0004 and 0.00015 rad/frame
+    // at 60 FPS and SIM_SPEEDx simulation speed
+    const starTimeScale = simDelta / SIM_SPEED;
+    stars.rotation.y += 0.0004 * 60 * starTimeScale;
+    stars.rotation.x += 0.00015 * 60 * starTimeScale;
     backgroundRenderer.render(
         backgroundScene,
         backgroundCamera
     );
 
     // Earth rotates around its north-south axis
-    earth.rotation.y += EARTH_ROTATION_RATE;
+    earth.rotation.y +=
+        EARTH_ROTATION_RAD_PER_SEC * simDelta;
 
     // Update every orbital plane
     orbitGroup.userData.animatedPlanes?.forEach(raanGroup => {
 
         // Satellites orbit within their inclined plane
         raanGroup.userData.satellites.rotation.y +=
-            raanGroup.userData.orbitalRate/SATELLITE_SPEED_SCALAR;
+            raanGroup.userData.orbitalRate * simDelta / SATELLITE_SPEED_SCALAR;
 
         // Entire orbital plane slowly precesses around Earth's Y axis
         raanGroup.rotation.y +=
-            raanGroup.userData.nodalRate/SATELLITE_SPEED_SCALAR;
+            raanGroup.userData.nodalRate * simDelta / SATELLITE_SPEED_SCALAR;
     });
 
     // Test
@@ -2196,7 +2233,7 @@ initializeOrbitControlsToggle();
 initializeColorPalette();
 initializeHistorySelector();
 loadConstellationInfo();
-animate();
+requestAnimationFrame(animate);
 loadData().catch(error => {
     console.error("Error loading satellite data:", error);
 });

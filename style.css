@@ -368,6 +368,57 @@ a:hover {
     }
 }
 
+/* Simulation speed selector */
+.sim-speed-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 14px;
+    padding: 10px 16px;
+    box-sizing: border-box;
+
+    background: rgba(10, 18, 35, 0.9);
+    border: 1px solid #26334b;
+    border-radius: 8px;
+
+    color: #9aaaff;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+#sim-speed {
+    font-family: inherit;
+    font-size: 18px;
+    color: #ddd;
+    background: #101827;
+    color-scheme: dark;
+
+    border: 1px solid #52627a;
+    border-radius: 5px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+#sim-speed:hover,
+#sim-speed:focus-visible {
+    border-color: #9aaaff;
+    outline: none;
+    box-shadow: 0 0 8px rgba(154, 170, 255, 0.5);
+}
+
+@media (max-width: 600px) {
+    .sim-speed-control {
+        font-size: 18px;
+    }
+
+    #sim-speed {
+        font-size: 16px;
+    }
+}
+
 /* =============================
    CONSTELLATION ROWS
    ============================= */
