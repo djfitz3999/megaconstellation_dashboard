@@ -1,9 +1,9 @@
 {
-  "last_updated_utc": "2026-11-30T14:54:49.289646+00:00",
+  "last_updated_utc": "2026-12-01T22:14:39.190124+00:00",
   "constellations": {
     "Starlink": {
       "total_launched": 13122,
-      "total_in_orbit": 11185
+      "total_in_orbit": 11181
     },
     "Kuiper": {
       "total_launched": 474,
