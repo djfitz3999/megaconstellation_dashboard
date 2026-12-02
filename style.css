@@ -755,7 +755,7 @@ button.constellation-color-picker:focus-visible {
    ============================= */
 
 #constellation-info-dialog {
-    width: 60%;
+    width: 70%;
     max-width: 100%;
     max-height: 80vh;
     overflow: auto;
@@ -787,7 +787,7 @@ button.constellation-color-picker:focus-visible {
 .info-dialog-header h3 {
     margin: 0;
     color: #9aaaff;
-    font-size: 24px;
+    font-size: 32px;
 }
 
 .info-dialog-close {
@@ -810,7 +810,7 @@ button.constellation-color-picker:focus-visible {
 
 #constellation-info-description {
     margin: 18px 0 0;
-    font-size: 18px;
+    font-size: 28px;
     line-height: 1.6;
     white-space: pre-line;
 }

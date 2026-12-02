@@ -251,13 +251,13 @@ let configs = [
     },
     {
         name: "Orbcomm",
-        leg_name: "Orbcomm",
+        leg_name: "ORBCOMM",
         color: 0xff5c5c,
-        // Orbcomm information taken from https://www.mdpi.com/2673-4591/88/1/39 Table 1
+        // ORBCOMM information taken from https://www.mdpi.com/2673-4591/88/1/39 Table 1
         // Cross-referenced against Space-Track.org SATCAT
         shells: [
             {
-                name: "Orbcomm_OG1_A",
+                name: "ORBCOMM_OG1_A",
                 percent: 14, // 8/58 
                 altitudeKm: 735,
                 inclinationDeg: 45,
@@ -266,7 +266,7 @@ let configs = [
                 raanOffset: 0
             },
             {
-                name: "Orbcomm_OG1_B",
+                name: "ORBCOMM_OG1_B",
                 percent: 14, // 8/58 
                 altitudeKm: 760,
                 inclinationDeg: 45,
@@ -275,7 +275,7 @@ let configs = [
                 raanOffset: 90
             },
             {
-                name: "Orbcomm_OG1_C",
+                name: "ORBCOMM_OG1_C",
                 percent: 14, // 8/58 
                 altitudeKm: 760,
                 inclinationDeg: 45,
@@ -284,7 +284,7 @@ let configs = [
                 raanOffset: 180
             },
             {
-                name: "Orbcomm_OG1_D",
+                name: "ORBCOMM_OG1_D",
                 percent: 12, // 7/58 
                 altitudeKm: 760,
                 inclinationDeg: 45,
@@ -293,7 +293,7 @@ let configs = [
                 raanOffset: 270
             },
             {
-                name: "Orbcomm_OG1_F",
+                name: "ORBCOMM_OG1_F",
                 percent: 3, // 2/58 
                 altitudeKm: 575,
                 inclinationDeg: 70,
@@ -301,7 +301,7 @@ let configs = [
                 visualRadius: 127
             },
             {
-                name: "Orbcomm_OG1_QL",
+                name: "ORBCOMM_OG1_QL",
                 percent: 10, // 6/58
                 altitudeKm: 620,
                 inclinationDeg: 48,
@@ -310,7 +310,7 @@ let configs = [
                 raanOffset: 60
             },
             {
-                name: "Orbcomm_OG2_K",
+                name: "ORBCOMM_OG2_K",
                 percent: 10, // 6/58
                 altitudeKm: 700,
                 inclinationDeg: 47,
@@ -319,7 +319,7 @@ let configs = [
                 raanOffset: 60
             },
             {
-                name: "Orbcomm_OG2_L",
+                name: "ORBCOMM_OG2_L",
                 percent: 23, // 13/58
                 altitudeKm: 700,
                 inclinationDeg: 47,
