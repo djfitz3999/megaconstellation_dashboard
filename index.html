@@ -23,28 +23,46 @@
 
 <h1>Mega-Constellation Tracker</h1>
 
+<div class="history-period-control">
+    <label for="history-period">Delta Window:</label>
+
+    <select id="history-period">
+        <option value="1">1 day</option>
+        <option value="7" selected>7 days</option>
+        <option value="30">30 days</option>
+        <option value="90">90 days</option>
+        <option value="180">180 days</option>
+    </select>
+</div>
+
 <div class="constellation starlink">
       <h2>SpaceX Starlink</h2>
       <div id="starlink-count" class="counter">0</div>
-      <p class="meta">Planned: 34,396 • Altitude: ~550 km</p>
+      <p class="meta">Planned: 34,396 • Altitude: ~475-550 km</p>
   </div>
 
-  <div class="constellation kuiper">
+  <div class="constellation amazonleo">
       <h2>Amazon Leo</h2>
-      <div id="kuiper-count" class="counter">0</div>
-      <p class="meta">Planned: 11,006 • Altitude: ~650 km</p>
+      <div id="amazonleo-count" class="counter">0</div>
+      <p class="meta">Planned: 11,006 • Altitude: ~630 km</p>
   </div>
 
   <div class="constellation guowang">
       <h2>Guowang (国网)</h2>
       <div id="guowang-count" class="counter">0</div>
-      <p class="meta">Planned: 12,992 • Altitude: ~1200 km</p>
+      <p class="meta">Planned: 12,992 • Altitude: ~1100-1200 km</p>
   </div>
 
   <div class="constellation qianfan">
       <h2>Qianfan (千帆)</h2>
       <div id="qianfan-count" class="counter">0</div>
-      <p class="meta">Planned: 13,904 • Altitude: ~1000 km</p>
+      <p class="meta">Planned: 13,904 • Altitude: ~1100 km</p>
+  </div>
+
+  <div class="constellation oneweb">
+      <h2>Eutelsat OneWeb</h2>
+      <div id="oneweb-count" class="counter">0</div>
+      <p class="meta">Planned: 648 • Altitude: ~1200 km</p>
   </div>
 
   <div class="constellation starshield">
@@ -60,27 +78,21 @@
   </div>
 
   <div class="constellation jilin">
-      <h2>Jilin (吉林)</h2>
+      <h2>Jilin-1 (吉林一号)</h2>
       <div id="jilin-count" class="counter">0</div>
       <p class="meta">Planned: ~300 • Altitude: ~540 km</p>
-  </div>
-
-  <div class="constellation oneweb">
-      <h2>Eutelsat OneWeb</h2>
-      <div id="oneweb-count" class="counter">0</div>
-      <p class="meta">Planned: 648 • Altitude: ~1200 km</p>
   </div>
 
   <div class="constellation spire">
       <h2>Spire Global</h2>
       <div id="spire-count" class="counter">0</div>
-      <p class="meta">Planned: ~100 • Altitude: ~400-650 km</p>
+      <p class="meta">Planned: ~100 • Altitude: ~500 km</p>
   </div>
 
   <div class="constellation planet">
       <h2>Planet Labs</h2>
       <div id="planet-count" class="counter">0</div>
-      <p class="meta">Planned: ~200 • Altitude: ~350-600 km</p>
+      <p class="meta">Planned: ~200 • Altitude: ~500 km</p>
   </div>
 
   <div class="constellation iridium">
@@ -98,20 +110,61 @@
   <div class="constellation orbcomm">
       <h2>ORBCOMM</h2>
       <div id="orbcomm-count" class="counter">0</div>
-      <p class="meta">Planned: 62 • Altitude: ~700 km</p>
+      <p class="meta">Planned: 62 • Altitude: ~575-700 km</p>
   </div>
 
   <div class="constellation strela1m">
       <h2>Strela-1M (Стрела-1M)</h2>
       <div id="strela1m-count" class="counter">0</div>
-      <p class="meta">Planned: Retired • Altitude: ~1500 km</p>
+      <p class="meta">Planned: Retired • Altitude: ~1400 km</p>
   </div>
 
   <div class="constellation strela3">
-      <h2>Strela-3 (Стрела-3)</h2>
+      <h2>Strela-3/3M (Стрела-3/3M)</h2>
       <div id="strela3-count" class="counter">0</div>
-      <p class="meta">Planned: Retired • Altitude: ~1500 km</p>
+      <p class="meta">Planned: Retired • Altitude: ~1400 km</p>
   </div>
+
+<!-- EARTH AND CONSTELLATION VISUALIZATION -->
+<section class="orbit-visualization">
+    <canvas id="earth-canvas"></canvas>
+</section>
+
+<!-- CONSTELLATION LEGEND (OBE) -->
+<!--<div id="constellation-legend"></div> -->
+
+<!-- ORBITAL VISIBILITY CONTROLS -->
+<div class="orbit-controls-wrapper">
+
+    <div class="orbit-controls-header">
+
+        <button
+            type="button"
+            id="orbit-controls-toggle"
+            class="orbit-controls-toggle"
+            aria-expanded="false"
+            aria-controls="orbit-controls-content">
+
+            <span class="controls-chevron">›</span>
+            <span class="controls-icon">⚙</span>
+            <span>Visualization Controls</span>
+
+        </button>
+
+        <button
+            type="button"
+            id="visualization-info-btn"
+            class="constellation-info-btn"
+            aria-label="About the visualization"
+            title="About the visualization">
+            i
+        </button>
+
+    </div>
+
+    <div id="orbit-controls-content" hidden></div>
+
+</div>
 
 <div id="update-info">
   Last updated: <span id="lastUpdate">--</span><br>
