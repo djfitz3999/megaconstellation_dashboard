@@ -1303,8 +1303,8 @@ function renderConstellationLegend() {
 
 async function loadData() {
 
-    const response = await fetch("data/satellite_counts.json");
-    // const response = await fetch("https://raw.githubusercontent.com/djfitz3999/megaconstellation_dashboard/data/data/satellite_counts.json?cache=" + Date.now());
+    const response = await fetch("https://raw.githubusercontent.com/djfitz3999/megaconstellation_dashboard/data/data/satellite_counts.json?cache=" + Date.now());
+    // const response = await fetch("data/satellite_counts.json");  // For local testing
     const data = await response.json();
     currentDataTimestamp = data.last_updated_utc;
 
