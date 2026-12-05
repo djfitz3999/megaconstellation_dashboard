@@ -1,9 +1,9 @@
 {
-  "last_updated_utc": "2026-12-04T04:58:16.941843+00:00",
+  "last_updated_utc": "2026-12-05T12:56:31.596769+00:00",
   "constellations": {
     "Starlink": {
       "total_launched": 13122,
-      "total_in_orbit": 11181
+      "total_in_orbit": 11179
     },
     "AmazonLeo": {
       "total_launched": 474,
@@ -39,7 +39,7 @@
     },
     "Planet": {
       "total_launched": 730,
-      "total_in_orbit": 146
+      "total_in_orbit": 145
     },
     "Iridium": {
       "total_launched": 177,
