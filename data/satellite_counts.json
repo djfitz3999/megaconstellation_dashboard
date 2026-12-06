@@ -1,9 +1,9 @@
 {
-  "last_updated_utc": "2026-12-05T12:56:31.596769+00:00",
+  "last_updated_utc": "2026-12-06T12:53:56.184641+00:00",
   "constellations": {
     "Starlink": {
       "total_launched": 13122,
-      "total_in_orbit": 11179
+      "total_in_orbit": 11177
     },
     "AmazonLeo": {
       "total_launched": 474,
@@ -18,8 +18,8 @@
       "total_in_orbit": 283
     },
     "Starshield": {
-      "total_launched": 253,
-      "total_in_orbit": 249
+      "total_launched": 275,
+      "total_in_orbit": 271
     },
     "PWSA": {
       "total_launched": 111,
