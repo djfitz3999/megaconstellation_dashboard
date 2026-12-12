@@ -1401,14 +1401,14 @@ async function loadConstellationInfo() {
 let satelliteHistory = [];
 
 async function loadSatelliteHistory() {
-    const response = await fetch(
-        "data/satellite_history.json"
-    );
+    // const response = await fetch(
+    //     "data/satellite_history.json"
+    // );
 
     // Remote version:
-    // const response = await fetch(
-    //   "https://raw.githubusercontent.com/djfitz3999/megaconstellation_dashboard/data/data/satellite_history.json?cache=" + Date.now()
-    // );
+    const response = await fetch(
+      "https://raw.githubusercontent.com/djfitz3999/megaconstellation_dashboard/data/data/satellite_history.json?cache=" + Date.now()
+    );
 
     if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
