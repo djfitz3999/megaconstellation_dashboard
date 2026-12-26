@@ -1423,7 +1423,7 @@ async function loadSatelliteHistory() {
     satelliteHistory = data.snapshots;
 }
 
-let selectedHistoryDays = 7;    // Default to 7 days for historical change calculations
+let selectedHistoryDays = 1;    // Default to 1 day for historical change calculations
 let currentDataTimestamp = null;
 
 function getHistoricalChange(name, currentCount, days) {
