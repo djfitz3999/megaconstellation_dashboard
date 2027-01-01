@@ -5854,6 +5854,27 @@
         "Strela1M": 360,
         "Strela3": 158
       }
+    },
+    {
+      "date": "2027-01-01",
+      "timestamp_utc": "2027-01-01T12:11:53.641254+00:00",
+      "constellations": {
+        "Starlink": 11147,
+        "AmazonLeo": 452,
+        "Qianfan": 276,
+        "Guowang": 301,
+        "Starshield": 272,
+        "PWSA": 111,
+        "Jilin": 81,
+        "OneWeb": 686,
+        "Spire": 67,
+        "Planet": 143,
+        "Iridium": 107,
+        "Globalstar": 93,
+        "Orbcomm": 58,
+        "Strela1M": 360,
+        "Strela3": 158
+      }
     }
   ]
 }
